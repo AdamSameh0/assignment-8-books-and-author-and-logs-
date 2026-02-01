@@ -1,0 +1,126 @@
+use assigment-8;
+
+
+db.createCollection("books", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["title"],
+      properties: {
+        title: {
+          bsonType: "string",
+          minLength: 1,
+          description: "title cannot be empty"
+        }
+      }
+    }
+  }
+})
+
+-----------------------------
+
+db.authors.insertOne({ name: "George Orwell", birthYear: 1903 })
+
+-----------------------------------------
+
+db.createCollection("log",{capped:true,size:1000})
+
+---------------------------------------------------
+
+ db.books.createIndex({"title":1})  
+ 
+
+
+ --------------------------------
+
+ db.books.insertOne({title:"thinking",author:"malido",year:1999})
+
+ --------------------------------------------------
+
+ db.books.insertMany([{title:"thinking",author:"malido",year:1999},{title:"thinking",author:"malido",year:1999},{title:"thinking",author:"malido",year:1999}]),
+
+ ------------------------------------------
+
+ db.logs.insertOne({bookId:"697f4b1d50d7adc08e3e0342",action:"borrowed"})
+
+ ----------------------
+
+ db.books.updateOne({title:"dayMoon"},{$set :{year:2022}},{new : true})
+
+ ----------------------------------------
+
+ db.books.findOne({title:"oon"})
+ 
+---------------------------
+
+ db.books.find({$and:[{year:{$gt : 1900}},{year:{$lt : 2000}}]})
+ 
+ --------------------------------
+
+ db.books.findOne({genere:"science fiction"})
+
+ -------------------------------------
+
+ db.books.find().sort({year : -1}).skip(2).limit(3)
+
+ --------------------------------------------------
+
+ db.books.find({year:{$type:"int" }})
+
+ ------------------------------------------
+
+
+ db.books.find({$nor:[{genere:"science fiction"},{genere:"Horror"}]})
+
+ ------------------------------------------------------
+
+  db.books.aggregate([
+    {
+        $match:{
+     year:{$gt:2000}
+        }
+    },
+    {
+            $sort:{
+            year:-1
+        }
+    }
+  ])
+
+-------------------------------------------------------
+
+
+db.books.aggregate([
+        {
+            $project:{
+                genere:0
+            }
+        },
+        {
+             $match: {
+                year: { $gt: 2000 }
+            }
+        }
+    ])
+
+
+-----------------------------------------------
+
+
+db.books.aggregate([
+        { $unwind: "$genres" },
+        { $project: { title: 1, genres: 1 } }
+    ])
+
+------------------------------------------------
+
+db.books.aggregate([
+        {
+            $lookup: {
+                from: "logs",
+                localField: "_id",
+                foreignField: "bookId",
+                as: "log_info"
+            }
+        }
+    ])
